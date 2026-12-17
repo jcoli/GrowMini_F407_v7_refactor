@@ -1,0 +1,140 @@
+Date : 2026-06-17 17:31:18
+Directory : /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4
+Total : 107 files,  54088 codes, 3552 comments, 1626 blanks, all 59266 lines
+
+Languages
++----------+------------+------------+------------+------------+------------+
+| language | files      | code       | comment    | blank      | total      |
++----------+------------+------------+------------+------------+------------+
+| C        |          3 |     34,384 |        135 |         19 |     34,538 |
+| C++      |         99 |     19,662 |      3,408 |      1,600 |     24,670 |
+| Ini      |          1 |         30 |          9 |          2 |         41 |
+| XML      |          3 |         11 |          0 |          2 |         13 |
+| Markdown |          1 |          1 |          0 |          3 |          4 |
++----------+------------+------------+------------+------------+------------+
+
+Directories
++----------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                               | files      | code       | comment    | blank      | total      |
++----------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                  |        107 |     54,088 |      3,552 |      1,626 |     59,266 |
+| . (Files)                                                                                          |          2 |         31 |          9 |          5 |         45 |
+| include                                                                                            |         76 |     50,502 |      2,369 |        679 |     53,550 |
+| include (Files)                                                                                    |         39 |      1,710 |        417 |        464 |      2,591 |
+| include/icons                                                                                      |         37 |     48,792 |      1,952 |        215 |     50,959 |
+| src                                                                                                |         29 |      3,555 |      1,174 |        942 |      5,671 |
++----------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++----------------------------------------------------------------------------------------------------+----------+------------+------------+------------+------------+
+| filename                                                                                           | language | code       | comment    | blank      | total      |
++----------------------------------------------------------------------------------------------------+----------+------------+------------+------------+------------+
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/README.md                                 | Markdown |          1 |          0 |          3 |          4 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/bt_control.h                      | C++      |          8 |          6 |          5 |         19 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/buttons.h                         | C++      |         21 |          6 |          6 |         33 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/can_control.h                     | C++      |         14 |          6 |          6 |         26 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/comm_esp.h                        | C++      |         72 |          6 |         16 |         94 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/defines.h                         | C++      |         42 |          6 |         12 |         60 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/defines_protocol.h                | C++      |         38 |         10 |          8 |         56 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/display.h                         | C++      |         26 |          7 |          9 |         42 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/display_rtc.h                     | C++      |         18 |          6 |         10 |         34 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/eprom.h                           | C++      |         33 |          6 |         10 |         49 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/fuzzyControl.h                    | C++      |         46 |          6 |         19 |         71 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/gh_setup.h                        | C++      |          6 |          0 |          3 |          9 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/greenhouse.h                      | C++      |         86 |          9 |         23 |        118 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/greenhouse_aliases.h              | C++      |        159 |         51 |         14 |        224 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/greenhouse_instance.h             | C++      |          5 |         26 |          4 |         35 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/hal_conf_extra.h                  | C++      |          3 |          6 |          2 |         11 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons.h                           | C++      |         70 |         11 |         11 |         92 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/Temperature.h               | C++      |        182 |          0 |          2 |        184 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/alert-decagram-outline-25.h | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/arduino.h                   | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/bell-alert.h                | C++      |         18 |         61 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/blue-led-on-45.h            | C++      |        762 |         26 |          9 |        797 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/blue-led-on-blk.c           | C        |     33,755 |         26 |          7 |     33,788 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/blue-led-on-blk.h           | C++      |        765 |         71 |          6 |        842 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/bx+door+open.h              | C++      |         12 |         52 |          6 |         70 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/bxs+door+open.h             | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/cat.h                       | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/door+closed.h               | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/dryer.h                     | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/fan-13.h                    | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/fan-2.h                     | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/fan-alert.svg               | XML      |          1 |          0 |          0 |          1 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/fan-alert.xml               | XML      |          5 |          0 |          1 |          6 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/fan-custom.h                | C++      |         14 |         50 |          6 |         70 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/fan.h                       | C++      |      1,029 |        282 |          6 |      1,317 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/growTomato_white.h          | C++      |         70 |         11 |         11 |         92 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/heat-wave.h                 | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/home-assistant.h            | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/images.h                    | C++      |      9,931 |          0 |          8 |      9,939 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/logo.h                      | C++      |         28 |         41 |          6 |         75 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/snowflake.h                 | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/thermometer-alert.h         | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/thermometer.h               | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/tumble-dryer.h              | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/vin3.h                      | C++      |         50 |         53 |          6 |        109 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/wi-fi-1.c                   | C        |        240 |         51 |          6 |        297 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/wi-fi-1.cpp                 | C++      |        238 |         51 |          7 |        296 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/wi-fi-1.h                   | C++      |         16 |         53 |          6 |         75 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/wi-fi-1.xml                 | XML      |          5 |          0 |          1 |          6 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/wi-fi-24.h                  | C++      |        221 |         50 |          6 |        277 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/wi-fi.h                     | C++      |         19 |         60 |          6 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/wifi-30.h                   | C++      |        389 |         58 |          6 |        453 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/wifi_signal_4025.c          | C        |        389 |         58 |          6 |        453 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/icons/wifi_signal_4025.h          | C++      |        387 |         58 |          7 |        452 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/input_control.h                   | C++      |         26 |          7 |          7 |         40 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/io_defines.h                      | C++      |         41 |         26 |         18 |         85 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/main.h                            | C++      |         43 |          6 |          7 |         56 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/output_control.h                  | C++      |         22 |          6 |          5 |         33 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/pitches.h                         | C++      |         90 |          6 |          1 |         97 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/program.h                         | C++      |         59 |          6 |         19 |         84 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/receive_data_can.h                | C++      |         42 |          6 |         16 |         64 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/schedule.h                        | C++      |         55 |          6 |         19 |         80 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/send_to_esp.h                     | C++      |         35 |          6 |         12 |         53 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/service_00.h                      | C++      |         79 |          9 |         22 |        110 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/service_01.h                      | C++      |         74 |         65 |         28 |        167 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/service_02.h                      | C++      |         37 |         16 |         17 |         70 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/service_03.h                      | C++      |         24 |          0 |          5 |         29 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/service_04.h                      | C++      |         32 |         23 |         16 |         71 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/service_05.h                      | C++      |         25 |          0 |          5 |         30 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/service_06.h                      | C++      |         29 |          7 |         18 |         54 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/service_07.h                      | C++      |         32 |          6 |          7 |         45 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/service_09.h                      | C++      |         42 |          6 |         12 |         60 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/sounds.h                          | C++      |         14 |          6 |          7 |         27 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/struc_mount.h                     | C++      |          6 |          6 |          4 |         16 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/structures.h                      | C++      |         40 |          7 |          9 |         56 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/tools.h                           | C++      |         28 |          6 |          6 |         40 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/include/variables.h                       | C++      |        188 |         17 |         46 |        251 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/platformio.ini                            | Ini      |         30 |          9 |          2 |         41 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/buttons.cpp                           | C++      |         39 |         19 |         13 |         71 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/can_control.cpp                       | C++      |         69 |         25 |         16 |        110 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/comm_esp.cpp                          | C++      |        122 |         30 |         31 |        183 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/display.cpp                           | C++      |        152 |         49 |         53 |        254 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/display_rtc.cpp                       | C++      |         19 |         13 |          7 |         39 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/eprom.cpp                             | C++      |        373 |        117 |         85 |        575 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/fuzzyControl.cpp                      | C++      |         81 |        176 |         64 |        321 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/gh_setup.cpp                          | C++      |         24 |         10 |          8 |         42 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/greenhouse.cpp                        | C++      |        504 |         69 |         70 |        643 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/greenhouse_instance.cpp               | C++      |          2 |         19 |          3 |         24 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/input_control.cpp                     | C++      |        160 |         73 |         37 |        270 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/main.cpp                              | C++      |        204 |         50 |         59 |        313 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/output_control.cpp                    | C++      |         44 |         12 |         10 |         66 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/program.cpp                           | C++      |        296 |          8 |         42 |        346 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/receive_data_can.cpp                  | C++      |          6 |         71 |         13 |         90 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/schedule.cpp                          | C++      |        194 |         33 |         36 |        263 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/send_to_esp.cpp                       | C++      |         61 |         16 |         13 |         90 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/service_00.cpp                        | C++      |        193 |         43 |         79 |        315 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/service_01.cpp                        | C++      |        120 |         62 |         37 |        219 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/service_02.cpp                        | C++      |         65 |         22 |         27 |        114 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/service_03.cpp                        | C++      |         55 |          9 |         16 |         80 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/service_04.cpp                        | C++      |         60 |         30 |         17 |        107 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/service_05.cpp                        | C++      |         45 |          9 |          8 |         62 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/service_06.cpp                        | C++      |         15 |          9 |          9 |         33 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/service_07.cpp                        | C++      |         37 |          8 |          9 |         54 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/service_09.cpp                        | C++      |         80 |         24 |         23 |        127 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/sounds.cpp                            | C++      |        102 |         13 |         23 |        138 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/struc_mount.cpp                       | C++      |        255 |        123 |        111 |        489 |
+| /home/jcoli/develop/Platformio/projects/GrowMini_F407_v4/src/tools.cpp                             | C++      |        178 |         32 |         23 |        233 |
+| Total                                                                                              |          |     54,088 |      3,552 |      1,626 |     59,266 |
++----------------------------------------------------------------------------------------------------+----------+------------+------------+------------+------------+
