@@ -13,7 +13,6 @@ STM32F407VET6 - Grown
 #include "defines.h"
 #include "comm_esp.h"
 #include "structures.h"
-#include "eprom.h"
 #include "comm_esp.h"
 
 #include "greenhouse.h"

@@ -3,25 +3,24 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <Arduino.h>   // Arduino String
 
-// Interface abstrata de persistência.
-// STM32: implementação em Flash/NVS (GreenhouseStorageFlash).
-// ESP32: implementação no-op (GreenhouseStorageNull) — RAM-Only.
+// Interface abstrata de persistência. Expõe as MESMAS primitivas do eprom.h,
+// para que o Greenhouse não precise saber qual backend está em uso.
+//   - STM32: implementação via SPIFlash (eprom.cpp) — comportamento idêntico ao atual.
+//   - ESP32: implementação no-op (RAM-Only).
 class GreenhouseStorage {
 public:
     virtual ~GreenhouseStorage() = default;
 
-    // Persiste um valor identificado por PID.
-    // value_str é a representação textual (ex.: "25.5", "1", "0").
-    // Retorna true se persistiu; false se não há backend (RAM-Only) ou falhou.
-    virtual bool save(uint16_t pid, const char* value_str) = 0;
+    virtual bool writeShort(uint32_t addr, int16_t value) = 0;
+    virtual bool writeByte(uint32_t addr, uint8_t value) = 0;
+    virtual bool writeString(uint32_t addr, const String& value) = 0;
+    virtual bool eraseSector(uint32_t addr) = 0;
 
-    // Carrega um valor persistido.
-    // Retorna true se encontrou; false se não havia valor (default em RAM).
-    virtual bool load(uint16_t pid, char* out, size_t out_len) = 0;
-
-    // Remove um valor persistido (usado em reset de fábrica).
-    virtual bool erase(uint16_t pid) = 0;
+    virtual int16_t readShort(uint32_t addr) = 0;
+    virtual uint8_t readByte(uint32_t addr) = 0;
+    virtual String  readString(uint32_t addr) = 0;
 };
 
 #endif // GREENHOUSE_STORAGE_H

@@ -14,7 +14,6 @@ STM32F407VET6 - Grown
 
 #include "defines.h"
 #include "tools.h"
-#include "eprom.h"
 #include "io_defines.h"
 #include "program.h"
 #include "fuzzyControl.h"

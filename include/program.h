@@ -10,7 +10,6 @@ STM32F407VET6 - Grown
 
 #include <Arduino.h>
 
-#include "eprom.h"
 #include "defines.h"
 #include "tools.h"
 #include "io_defines.h"

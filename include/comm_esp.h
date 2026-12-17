@@ -16,7 +16,6 @@ STM32F407VET6 - Grown
 #include "io_defines.h"
 #include "defines_protocol.h"
 #include "tools.h"
-#include "eprom.h"
 #include "pitches.h"
 #include "sounds.h"
 #include "program.h"

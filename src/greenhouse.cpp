@@ -7,20 +7,24 @@ STM32F407VET6 - Grown
 
 #include "greenhouse.h"
 
+// NOTA: nao incluir "eprom.h" aqui. Toda a persistencia acontece via
+// storage_->xxx(...). O backend concreto (Flash no STM32, Null no ESP32)
+// e injetado em main.cpp por gh.setStorage(...).
+
 
 // ============================================================================
 // CONSTRUTOR
 // ============================================================================
-Greenhouse::Greenhouse(uint8_t gh_id, uint16_t eeprom_base) 
+Greenhouse::Greenhouse(uint8_t gh_id, uint16_t eeprom_base)
     : _gh_id(gh_id), _eepromBase(eeprom_base) {
     for (uint8_t i = 0; i < S1_PIDS_COUNT; i++) { _s1_vars[i] = 0; _s1_table[i].pid = 0xFF; }
     for (uint8_t i = 0; i < S2_PIDS_COUNT; i++) { _s2_vars[i] = 0.0f; _s2_table[i].pid = 0xFF; }
     for (uint8_t i = 0; i < S3_PIDS_COUNT; i++) { _s3_vars[i] = false; _s3_table[i].pid = 0xFF; _s3_lastSent[i] = false; }
     for (uint8_t i = 0; i < S4_PIDS_COUNT; i++) { _s4_vars[i] = false; _s4_table[i].pid = 0xFF; _s4_lastSent[i] = false; }
-    for (uint8_t i = 0; i < S5_PIDS_COUNT; i++) { _s5_vars[i] = 0; _s5_table[i].pid=0xFF;} 
+    for (uint8_t i = 0; i < S5_PIDS_COUNT; i++) { _s5_vars[i] = 0; _s5_table[i].pid=0xFF;}
     for (uint8_t i = 0; i < S7_PIDS_COUNT; i++) { _s7_vars[i] = ""; _s7_table[i].pid = 0xFF; }
 }
- 
+
 bool Greenhouse::begin() {
     _mountService1(); _mountService2(); _mountService3(); _mountService4(); _mountService5(); _mountService7();
     loadService1(); loadService4(); loadService5(); loadService7();
@@ -40,7 +44,7 @@ const PidAlias* Greenhouse::_getAlias(uint8_t service, uint8_t pid) {
         case 0x04: table = S4_ALIASES; count = S4_ALIAS_COUNT; break;
         case 0x05: table = S5_ALIASES; count = S5_ALIAS_COUNT; break;
         case 0x07: table = S7_ALIASES; count = S7_ALIAS_COUNT; break;
-        default: return nullptr; 
+        default: return nullptr;
     }
     return findAliasByPid(table, count, pid);
 }
@@ -113,10 +117,6 @@ void Greenhouse::_mountService3() {
 }
 
 void Greenhouse::_mountService4() {
-    static const uint16_t addresses[] = {
-        12304, 12304, 12320, 12384, 12384, 12384, 12384, 12384, 12384,
-        12480, 12480, 12480, 12496, 12512, 12512
-    };
     for (uint8_t i = 0; i < S4_PIDS_COUNT && i < S4_ALIAS_COUNT; i++) {
         _s4_table[i].pid = S4_ALIASES[i].pid;
         _s4_table[i].service = 0x04; _s4_table[i].device = 0x0F;
@@ -138,30 +138,58 @@ void Greenhouse::_mountService5() {
     }
 }
 
-// ✅ MONTAGEM SERVICE 7
 void Greenhouse::_mountService7() {
     for (uint8_t i = 0; i < S7_PIDS_COUNT; i++) {
         _s7_table[i].pid = S7_ALIASES[i].pid;
         _s7_table[i].service = 0x07; _s7_table[i].device = 0x0F;
         _s7_table[i].descr = S7_ALIASES[i].description;
-        _s7_table[i].eprom_address = S7_EEPROM_BASE + (i * S7_EEPROM_SLOT); // 256 bytes por string
+        _s7_table[i].eprom_address = S7_EEPROM_BASE + (i * S7_EEPROM_SLOT);
         _s7_table[i].eprom_size = S7_EEPROM_SLOT;
-        _s7_table[i].var_int = nullptr; // Strings usam _s7_vars[]
+        _s7_table[i].var_int = nullptr;
     }
 }
 
-
-
 // ============================================================================
-// WRAPPERS PARA EPROM.H
+// WRAPPERS DE PERSISTENCIA — delegam para storage_ (backend injetado)
+//
+// O backend concreto (GreenhouseStorageFlash no STM32, GreenhouseStorageNull
+// no ESP32) decide como gravar/ler. Se storage_ == nullptr, os wrappers
+// devolvem defaults e nao escrevem nada (RAM-Only efetivo).
 // ============================================================================
-bool Greenhouse::_writeValue(uint32_t addr, int value) { return writeShort(addr, static_cast<int16_t>(value)); }
-int Greenhouse::_readValue(uint32_t addr) { return static_cast<int>(read_long(addr)); }
-bool Greenhouse::_writeBool(uint32_t addr, bool value) { return writeByte(addr, value ? 1 : 0); }
-bool Greenhouse::_readBool(uint32_t addr) { return (read_Byte(addr) != 0); }
-bool Greenhouse::_writeString(uint32_t addr, String value) { return writeString(addr, value ); }
-String Greenhouse::_readString (uint32_t addr){ return read_String(addr); } 
-bool Greenhouse::_eraseSector(uint32_t addr) { return eraseSector(addr); }
+bool Greenhouse::_writeValue(uint32_t addr, int value) {
+    if (!storage_) return false;
+    return storage_->writeShort(addr, static_cast<int16_t>(value));
+}
+
+int Greenhouse::_readValue(uint32_t addr) {
+    if (!storage_) return 0;
+    return static_cast<int>(storage_->readShort(addr));
+}
+
+bool Greenhouse::_writeBool(uint32_t addr, bool value) {
+    if (!storage_) return false;
+    return storage_->writeByte(addr, value ? 1 : 0);
+}
+
+bool Greenhouse::_readBool(uint32_t addr) {
+    if (!storage_) return false;
+    return storage_->readByte(addr) != 0;
+}
+
+bool Greenhouse::_writeString(uint32_t addr, String value) {
+    if (!storage_) return false;
+    return storage_->writeString(addr, value);
+}
+
+String Greenhouse::_readString(uint32_t addr) {
+    if (!storage_) return String("");
+    return storage_->readString(addr);
+}
+
+bool Greenhouse::_eraseSector(uint32_t addr) {
+    if (!storage_) return false;
+    return storage_->eraseSector(addr);
+}
 
 // ============================================================================
 // SERVICE 1: API + BROADCAST
@@ -169,26 +197,21 @@ bool Greenhouse::_eraseSector(uint32_t addr) { return eraseSector(addr); }
 bool Greenhouse::loadService1() {
     for (uint8_t i = 0; i < S1_ALIAS_COUNT; i++){
         _s1_vars[i] = _readValue(_s1_table[i].eprom_address);
-        // Serial.println(_s1_vars[i]);
     }
     return true;
 }
 
 bool Greenhouse::saveService1() {
-    // Serial.println("💾 [S1] Bulk saving 53 values to Flash...");
     delay(500);
-    if (!_eraseSector(S1_SECTOR_BASE)) { Serial.println("❌ Erase failed!"); return false; }
+    if (!_eraseSector(S1_SECTOR_BASE)) { Serial.println("Erase failed!"); return false; }
     delay(20);
     for (uint8_t i = 0; i < S1_PIDS_COUNT; i++) {
         if (!_writeValue(_s1_table[i].eprom_address, _s1_vars[i])) return false;
-        // Serial.println(_s1_vars[i]);
         delay(5);
     }
-    // Serial.println("✅ Service 1 saved.");
     loadService1();
     return true;
-    
-} 
+}
 
 void Greenhouse::broadcastService1(String dest, SendDataCallback callback) {
     if (!callback) return;
@@ -196,9 +219,8 @@ void Greenhouse::broadcastService1(String dest, SendDataCallback callback) {
         String dataStr = String(_s1_vars[i]);
         String svcStr = String(1);
         String pidStr = String(i);
-        svcStr.toUpperCase(); 
+        svcStr.toUpperCase();
         pidStr.toUpperCase();
-        // Serial.println("Brodcast Service 1: "+svcStr+","+pidStr+","+dataStr);
         callback(dest, svcStr, pidStr, dataStr); delay(100);
     }
 }
@@ -217,8 +239,8 @@ void Greenhouse::broadcastService1ByName(String dest, SendDataCallback callback)
 void Greenhouse::debugPrintService1() const {
     Serial.printf("\n[GH%d] === SERVICE 1 ===\n", _gh_id);
     for (uint8_t i = 0; i < S1_ALIAS_COUNT; i++) {
-        Serial.printf("  0x%02X | %-25s | %5d %s  # %s\n", 
-                     S1_ALIASES[i].pid, S1_ALIASES[i].name, _s1_vars[i], 
+        Serial.printf("  0x%02X | %-25s | %5d %s  # %s\n",
+                     S1_ALIASES[i].pid, S1_ALIASES[i].name, _s1_vars[i],
                      S1_ALIASES[i].unit, S1_ALIASES[i].description);
     }
 }
@@ -239,7 +261,7 @@ bool Greenhouse::setValueS1(uint8_t pid, int value) {
 
 bool Greenhouse::setValueS1ByName(const char* name, int value) {
     uint8_t pid = findPidByAlias(S1_ALIASES, S1_ALIAS_COUNT, name);
-    if (pid == 0xFF) { Serial.printf("[GH] Alias não encontrado: %s\n", name); return false; }
+    if (pid == 0xFF) { Serial.printf("[GH] Alias nao encontrado: %s\n", name); return false; }
     return setValueS1(pid, value);
 }
 
@@ -260,17 +282,16 @@ bool Greenhouse::setSensorValue(uint8_t pid, float value) {
     _s2_vars[pid] = value; return true;
 }
 
-float Greenhouse::getSensorValue(uint8_t pid) const { 
+float Greenhouse::getSensorValue(uint8_t pid) const {
     return (pid < S2_ALIAS_COUNT) ? _s2_vars[pid] : 0.0f;
 }
 
 void Greenhouse::broadcastService2(String dest, SendDataCallback callback) {
     if (!callback) return;
     for (uint8_t i = 0; i < S2_ALIAS_COUNT; i++) {
-        // if (i > 0x09 && i < 0xF0) continue;
         String dataStr = String(_s2_vars[i], 2);
         String svcStr = String(2), pidStr = String(i);
-        svcStr.toUpperCase(); 
+        svcStr.toUpperCase();
         pidStr.toUpperCase();
         callback(dest, svcStr, pidStr, dataStr);
         delay(50);
@@ -292,19 +313,17 @@ void Greenhouse::broadcastService2ByName(String dest, SendDataCallback callback)
 void Greenhouse::debugPrintService2() const {
     Serial.printf("\n[GH%d] === SERVICE 2 (Sensores) ===\n", _gh_id);
     for (uint8_t i = 0; i < S2_ALIAS_COUNT; i++) {
-        Serial.printf("  0x%02X | %-15s | %6.2f %s  # %s\n", 
-                     S2_ALIASES[i].pid, S2_ALIASES[i].name, _s2_vars[i], 
+        Serial.printf("  0x%02X | %-15s | %6.2f %s  # %s\n",
+                     S2_ALIASES[i].pid, S2_ALIASES[i].name, _s2_vars[i],
                      S2_ALIASES[i].unit, S2_ALIASES[i].description);
     }
 }
 
 bool Greenhouse::setSensorValueByName(const char* name, float value) {
     uint8_t pid = findPidByAlias(S2_ALIASES, S2_ALIAS_COUNT, name);
-    if (pid == 0xFF) { Serial.printf("[GH] Alias não encontrado: %s\n", name); return false; }
+    if (pid == 0xFF) { Serial.printf("[GH] Alias nao encontrado: %s\n", name); return false; }
     return setSensorValue(pid, value);
 }
-
-
 
 float Greenhouse::getSensorValueByName(const char* name) const {
     uint8_t pid = findPidByAlias(S2_ALIASES, S2_ALIAS_COUNT, name);
@@ -327,13 +346,12 @@ void Greenhouse::broadcastService3(String dest, SendDataCallback callback, bool 
     if (!callback) return;
     for (uint8_t pid = 0; pid < S3_ALIAS_COUNT; pid++) {
         bool currentValue = _s3_vars[pid];
-        // if (deltaOnly && currentValue == _s3_lastSent[pid]) continue;
         String dataStr = String(currentValue ? 1 : 0);
         String svcStr = String(3), pidStr = String(pid);
-        svcStr.toUpperCase(); 
+        svcStr.toUpperCase();
         pidStr.toUpperCase();
-        callback(dest, svcStr, pidStr, dataStr); 
-        _s3_lastSent[pid] = currentValue; 
+        callback(dest, svcStr, pidStr, dataStr);
+        _s3_lastSent[pid] = currentValue;
         delay(30);
     }
 }
@@ -342,29 +360,27 @@ void Greenhouse::broadcastService3ByName(String dest, SendDataCallback callback,
     if (!callback) return;
     for (uint8_t i = 0; i < S3_ALIAS_COUNT; i++) {
         bool currentValue = _s3_vars[i];
-        // if (deltaOnly && currentValue == _s3_lastSent[i]) continue;
         String dataStr = String(currentValue ? 1 : 0);
         String svcStr = String(3);
         String nameStr = String(S3_ALIASES[i].name);
         svcStr.toUpperCase();
-        callback(dest, svcStr, nameStr, dataStr); _s3_lastSent[i] = currentValue; delay(30);; }
-    
+        callback(dest, svcStr, nameStr, dataStr);
+        _s3_lastSent[i] = currentValue; delay(30);
+    }
 }
-
-
 
 void Greenhouse::debugPrintService3() const {
     Serial.printf("\n[GH%d] === SERVICE 3 (Status) ===\n", _gh_id);
     for (uint8_t i = 0; i < S3_ALIAS_COUNT; i++) {
-        Serial.printf("  0x%02X | %-20s | %s  # %s\n", 
-                     S3_ALIASES[i].pid, S3_ALIASES[i].name, 
+        Serial.printf("  0x%02X | %-20s | %s  # %s\n",
+                     S3_ALIASES[i].pid, S3_ALIASES[i].name,
                      _s3_vars[i] ? "ON " : "OFF", S3_ALIASES[i].description);
     }
 }
 
-bool Greenhouse::setStatusValueByName(const char* name, bool value) { 
+bool Greenhouse::setStatusValueByName(const char* name, bool value) {
     uint8_t pid = findPidByAlias(S3_ALIASES, S3_ALIAS_COUNT, name);
-    if (pid == 0xFF) { Serial.printf("[GH] Alias não encontrado: %s\n", name); return false; }
+    if (pid == 0xFF) { Serial.printf("[GH] Alias nao encontrado: %s\n", name); return false; }
     return setStatusValue(pid, value);
 }
 
@@ -374,9 +390,8 @@ bool Greenhouse::getStatusValueByName(const char* name) const {
 }
 
 // ============================================================================
-// SERVICE 4: API + BROADCAST (CORRIGIDO: SEM AMBIGUIDADE)
+// SERVICE 4: API + BROADCAST
 // ============================================================================
-
 bool Greenhouse::setActuatorValue(uint8_t pid, bool value, bool saveToFlash) {
     if (pid > S4_ALIAS_COUNT) return false;
     _s4_vars[pid] = value;
@@ -384,14 +399,12 @@ bool Greenhouse::setActuatorValue(uint8_t pid, bool value, bool saveToFlash) {
     return true;
 }
 
-// ✅ VERSÃO POR PID: só aceita uint8_t (SEM ambiguidade com const char*)
 bool Greenhouse::getActuatorValue(uint8_t pid) const {
     return (pid < S4_ALIAS_COUNT) ? _s4_vars[pid] : false;
 }
 
 bool Greenhouse::loadService4() {
     for (uint8_t i = 0; i < S4_ALIAS_COUNT; i++) _s4_vars[i] = _readBool(_s4_table[i].eprom_address);
-    // Serial.printf("[GH%d] Service 4 carregado: %d atuadores da Flash\n", _gh_id, S4_PIDS_COUNT);
     return true;
 }
 
@@ -399,40 +412,33 @@ bool Greenhouse::saveService4() {
     bool ok = true;
     for (uint8_t i = 0; i < S4_ALIAS_COUNT; i++)
         if (!_writeBool(_s4_table[i].eprom_address, _s4_vars[i])) ok = false;
-    // if (ok) Serial.printf("[GH%d] Service 4 salvo na Flash\n", _gh_id);
     loadService4();
     return ok;
-} 
+}
 
 void Greenhouse::broadcastService4(String dest, SendDataCallback callback, bool deltaOnly) {
     if (!callback) return;
     for (uint8_t pid = 0; pid < S4_ALIAS_COUNT; pid++) {
         bool currentValue = _s4_vars[pid];
-        // if (deltaOnly && currentValue == _s4_lastSent[pid]) continue;
         String dataStr = String(currentValue ? 1 : 0);
         String svcStr = String(4), pidStr = String(pid);
-        svcStr.toUpperCase(); 
+        svcStr.toUpperCase();
         pidStr.toUpperCase();
-        callback(dest, svcStr, pidStr, dataStr); _s4_lastSent[pid] = currentValue; 
+        callback(dest, svcStr, pidStr, dataStr); _s4_lastSent[pid] = currentValue;
         delay(30);
     }
 }
-
-
-
-
 
 void Greenhouse::broadcastService4ByName(String dest, SendDataCallback callback, bool deltaOnly) {
     if (!callback) return;
     for (uint8_t i = 0; i < S4_ALIAS_COUNT; i++) {
         bool currentValue = _s4_vars[i];
-        // if (deltaOnly && currentValue == _s4_lastSent[i]) continue;
         String dataStr = String(currentValue ? 1 : 0);
         String svcStr = String(0x04, HEX);
         String nameStr = String(S4_ALIASES[i].name);
         svcStr.toUpperCase();
-        callback(dest, svcStr, nameStr, dataStr); 
-        _s4_lastSent[i] = currentValue; 
+        callback(dest, svcStr, nameStr, dataStr);
+        _s4_lastSent[i] = currentValue;
         delay(30);
     }
 }
@@ -440,7 +446,7 @@ void Greenhouse::broadcastService4ByName(String dest, SendDataCallback callback,
 void Greenhouse::debugPrintService4() const {
     Serial.printf("\n[GH%d] === SERVICE 4 (Atuadores) ===\n", _gh_id);
     for (uint8_t i = 0; i < S4_ALIAS_COUNT; i++) {
-        Serial.printf("  0x%02X | %-15s | %s @ 0x%04X  # %s\n", 
+        Serial.printf("  0x%02X | %-15s | %s @ 0x%04X  # %s\n",
                      S4_ALIASES[i].pid, S4_ALIASES[i].name,
                      _s4_vars[i] ? "ON " : "OFF", _s4_table[i].eprom_address,
                      S4_ALIASES[i].description);
@@ -452,15 +458,13 @@ bool Greenhouse::factoryResetService4() {
         if (!_writeBool(_s4_table[i].eprom_address, false)) return false;
         _s4_vars[i] = false;
     }
-    Serial.println("[GH] Service 4 factory reset concluído.");
+    Serial.println("[GH] Service 4 factory reset concluido.");
     return true;
-}          
+}
 
-
-// ✅ VERSÃO POR NOME: renomeada para getActuatorValueByName (SEM ambiguidade)
 bool Greenhouse::setActuatorValueByName(const char* name, bool value, bool saveToFlash) {
     uint8_t pid = findPidByAlias(S4_ALIASES, S4_ALIAS_COUNT, name);
-    if (pid == 0xFF) { Serial.printf("[GH] Alias não encontrado: %s\n", name); return false; }
+    if (pid == 0xFF) { Serial.printf("[GH] Alias nao encontrado: %s\n", name); return false; }
     return setActuatorValue(pid, value, saveToFlash);
 }
 
@@ -470,15 +474,13 @@ bool Greenhouse::getActuatorValueByName(const char* name) const {
 }
 
 // ============================================================================
-// SERVICE 5: API + BROADCAST (CORRIGIDO: SEM AMBIGUIDADE)
-
+// SERVICE 5: API + BROADCAST
 // ============================================================================
-
-
 bool Greenhouse::loadService5() {
     for (uint8_t i = 0; i < S5_ALIAS_COUNT; i++) _s5_vars[i] = _readValue(_s5_table[i].eprom_address);
     return true;
 }
+
 bool Greenhouse::saveService5() {
     if (!_eraseSector(S5_SECTOR_BASE)) return false;
     delay(15);
@@ -487,114 +489,108 @@ bool Greenhouse::saveService5() {
     loadService5();
     return true;
 }
+
 void Greenhouse::broadcastService5(String dest, SendDataCallback callback) {
     if (!callback) return;
     for (uint8_t i = 0; i < S5_ALIAS_COUNT; i++) {
-        String dataStr = String(_s5_vars[i]); 
+        String dataStr = String(_s5_vars[i]);
         String svcStr = String(5), pidStr = String(i);
-        svcStr.toUpperCase(); 
-        pidStr.toUpperCase(); 
-        if (dataStr.toInt()>100) dataStr = "0";
-        // Serial.println("Brodcast Service 5: "+svcStr+","+pidStr+","+dataStr);
-        callback(dest, svcStr, pidStr, dataStr); 
+        svcStr.toUpperCase();
+        pidStr.toUpperCase();
+        if (dataStr.toInt() > 100) dataStr = "0";
+        callback(dest, svcStr, pidStr, dataStr);
         delay(100);
     }
 }
+
 void Greenhouse::broadcastService5ByName(String dest, SendDataCallback callback) {
     if (!callback) return;
     for (uint8_t i = 0; i < S5_ALIAS_COUNT; i++) {
-        String dataStr = String(_s5_vars[i]); 
+        String dataStr = String(_s5_vars[i]);
         String svcStr = String(0x05, HEX), nameStr = String(S5_ALIASES[i].name);
-        svcStr.toUpperCase(); 
+        svcStr.toUpperCase();
         callback(dest, svcStr, nameStr, dataStr); delay(100);
     }
 }
+
 void Greenhouse::debugPrintService5() const {
     Serial.printf("\n[GH%d] === SERVICE 5 (PWM) ===\n", _gh_id);
     for (uint8_t i = 0; i < S5_ALIAS_COUNT; i++)
         Serial.printf("  0x%02X | %-12s | %3d %s  # %s\n", S5_ALIASES[i].pid, S5_ALIASES[i].name, _s5_vars[i], S5_ALIASES[i].unit, S5_ALIASES[i].description);
 }
+
 bool Greenhouse::setValueS5(uint8_t pid, int value) {
-    // Serial.print("setValueS5: "); 
-    // Serial.print(pid); 
-    // Serial.print(" : "); 
-    // Serial.println(value); 
     if (pid > S5_PIDS_COUNT) return false;
-    if (value < 0 || value > 255) return false; // Range PWM seguro
+    if (value < 0 || value > 255) return false;
     _s5_vars[pid] = value;
     return true;
 }
+
 int Greenhouse::getValueS5(uint8_t pid) const { return (pid < S5_PIDS_COUNT) ? _s5_vars[pid] : 0; }
 
 bool Greenhouse::setValueS5ByName(const char* name, int value) {
-    // Serial.println("setValueS5ByName");
-    // Serial.println(name);
-    // Serial.println(value);
     uint8_t pid = findPidByAlias(S5_ALIASES, S5_ALIAS_COUNT, name);
-    if (pid == 0xFF) { Serial.printf("[GH] Alias não encontrado: %s\n", name); return false; }
-    setValueS5(pid, value);
+    if (pid == 0xFF) { Serial.printf("[GH] Alias nao encontrado: %s\n", name); return false; }
     return setValueS5(pid, value);
 }
+
 int Greenhouse::getValueS5ByName(const char* name) const {
     uint8_t pid = findPidByAlias(S5_ALIASES, S5_ALIAS_COUNT, name);
     return (pid != 0xFF) ? getValueS5(pid) : 0;
 }
 
 // ============================================================================
-// SERVICE 7: API + BROADCAST (CORRIGIDO: SEM AMBIGUIDADE)
+// SERVICE 7: API + BROADCAST
 // ============================================================================
-
 bool Greenhouse::loadService7() {
     for (uint8_t i = 0; i < S7_ALIAS_COUNT; i++){
         _s7_vars[i] = _readString(_s7_table[i].eprom_address);
-        // Serial.println(_s7_vars[i]);
-    }    
+    }
     return true;
 }
-bool Greenhouse::saveService7() {
-    // Serial.println("💾 [S7] Bulk saving network strings to Flash...");
-    if (!_eraseSector(S7_SECTOR_BASE)) { Serial.println("❌ Erase failed!"); return false; }
-    delay(20);
 
+bool Greenhouse::saveService7() {
+    if (!_eraseSector(S7_SECTOR_BASE)) { Serial.println("Erase failed!"); return false; }
+    delay(20);
     for (uint8_t i = 0; i < S7_ALIAS_COUNT; i++) {
         if (!_writeString(_s7_table[i].eprom_address, _s7_vars[i])) return false;
-        // Serial.println(_s7_vars[i]+" - "+_s7_table->eprom_address);
-
-        delay(5); // Pequeno delay entre writes de string na SPI
+        delay(5);
     }
-    // Serial.println("✅ Service 7 saved.");
     loadService7();
     return true;
 }
+
 bool Greenhouse::setValueS7(uint8_t pid, String value) {
     if (pid > S7_ALIAS_COUNT) return false;
-    _s7_vars[pid] = value; return true; // Apenas RAM. Use saveService7() para Flash.
+    _s7_vars[pid] = value; return true;
 }
+
 String Greenhouse::getValueS7(uint8_t pid) const {
     return (pid < S7_ALIAS_COUNT) ? _s7_vars[pid] : "";
 }
+
 bool Greenhouse::setValueS7ByName(const char* name, String value) {
     uint8_t pid = findPidByAlias(S7_ALIASES, S7_ALIAS_COUNT, name);
-    if (pid == 0xFF) { Serial.printf("[GH] Alias não encontrado: %s\n", name); return false; }
+    if (pid == 0xFF) { Serial.printf("[GH] Alias nao encontrado: %s\n", name); return false; }
     return setValueS7(pid, value);
 }
+
 String Greenhouse::getValueS7ByName(const char* name) const {
     uint8_t pid = findPidByAlias(S7_ALIASES, S7_ALIAS_COUNT, name);
     return (pid != 0xFF) ? getValueS7(pid) : "";
 }
+
 void Greenhouse::broadcastService7(String dest, SendDataCallback callback) {
     if (!callback) return;
     for (uint8_t i = 0; i < S7_PIDS_COUNT; i++) {
-        String dataStr = String(_s7_vars[i]); 
+        String dataStr = String(_s7_vars[i]);
         String svcStr = String(7), pidStr = String(i);
-        svcStr.toUpperCase(); 
-        pidStr.toUpperCase(); 
-        callback(dest, svcStr, pidStr, dataStr); 
+        svcStr.toUpperCase();
+        pidStr.toUpperCase();
+        callback(dest, svcStr, pidStr, dataStr);
         delay(50);
     }
 }
-
-
 
 void Greenhouse::broadcastService7ByName(String dest, SendDataCallback callback) {
     if (!callback) return;
@@ -603,6 +599,7 @@ void Greenhouse::broadcastService7ByName(String dest, SendDataCallback callback)
         delay(50);
     }
 }
+
 void Greenhouse::debugPrintService7() const {
     Serial.printf("\n[GH%d] === SERVICE 7 (Network) ===\n", _gh_id);
     for (uint8_t i = 0; i < S7_ALIAS_COUNT; i++)
@@ -619,7 +616,7 @@ bool Greenhouse::setValue(uint8_t service, uint8_t pid, int value) {
         case 0x03: return setStatusValue(pid, value != 0);
         case 0x04: return setActuatorValue(pid, value != 0, false);
         case 0x05: return setValueS5(pid, value);
-        case 0x07: return false;  // Strings usam setValueS7ByName
+        case 0x07: return false;
         default:   return false;
     }
 }
@@ -659,22 +656,22 @@ int Greenhouse::getValueByName(uint8_t service, const char* name) const {
 }
 
 // ============================================================================
-// STORAGE INJETÁVEL
+// STORAGE INJETAVEL
 // ============================================================================
 void Greenhouse::setStorage(GreenhouseStorage* storage) {
     storage_ = storage;
 }
 
-void Greenhouse::persist(uint16_t pid, const char* value_str) {
-    if (storage_) {
-        storage_->save(pid, value_str);
-    }
+// Mantido por compatibilidade de API (declarado virtual protected no header).
+// A persistencia real acontece dentro dos wrappers _writeValue/_writeBool/_writeString
+// chamados pelos setters/saveServiceX. persist() e' no-op.
+void Greenhouse::persist(uint16_t /*pid*/, const char* /*value_str*/) {
+    // Intencionalmente vazio.
 }
 
 void Greenhouse::loadAll() {
-    // No STM32 (storage Flash) os loaders leem da Flash via eprom.h.
-    // No ESP32 (storage Null), o módulo eprom deve ser stub para devolver
-    // defaults — assim os loaders são inofensivos e a RAM fica com os defaults.
+    // No STM32 (storage Flash) os loaders leem da Flash via storage_.
+    // No ESP32 (storage Null), os loaders sao no-op (retornam defaults).
     loadService1();
     loadService4();
     loadService5();
@@ -687,9 +684,8 @@ void Greenhouse::loadAll() {
 bool Greenhouse::setValueByServicePID(uint8_t service, uint16_t pid,
                                       const char* value_str) {
     if (!value_str) return false;
-    if (pid > 0xFF) return false;   // PIDs cabem em uint8_t
+    if (pid > 0xFF) return false;
 
-    // Valida o PID contra a tabela de aliases — evita números mágicos fora de faixa.
     const PidAlias* alias = _getAlias(service, (uint8_t)pid);
     if (!alias) return false;
 
@@ -701,7 +697,7 @@ bool Greenhouse::setValueByServicePID(uint8_t service, uint16_t pid,
         case 0x03:
             return setStatusValue((uint8_t)pid, value_str[0] == '1');
         case 0x04:
-            // Atuadores são safety-critical: persiste imediatamente.
+            // Atuadores sao safety-critical: persiste imediatamente.
             return setActuatorValue((uint8_t)pid, value_str[0] == '1', true);
         case 0x05:
             return setValueS5((uint8_t)pid, atoi(value_str));

@@ -1,37 +1,36 @@
-#include "greenhouse_storage.h"
-#include "stm32f4xx_hal.h"   // ou o driver de EEPROM/Flash que você usa
-#include <string.h>
+#include "greenhouse_storage_flash.h"
+#include "eprom.h"
 
-// Backend de persistência em Flash/NVS do STM32.
-// A implementação concreta depende do que o projeto já usa:
-//   - EEPROM emulada (ex.: EEPROM_Emul, STM32 EEPROM library)
-//   - Sector da Flash interna
-//   - FRAM/EEPROM externa via I2C/SPI
-// Abaixo, um esqueleto com a interface do HAL pronta para plugar o driver real.
+// O "::" é obrigatório: evita ambiguidade entre o método da classe
+// e a função homônima de eprom.h.
+bool GreenhouseStorageFlash::writeShort(uint32_t addr, int16_t value) {
+    return ::writeShort(addr, value);
+}
 
-class GreenhouseStorageFlash : public GreenhouseStorage {
-public:
-    bool save(uint16_t pid, const char* value_str) override {
-        // Chave = pid; valor = string.
-        // Exemplo com EEPROM emulada:
-        //   return eeprom_write(EEPROM_BASE + pid * SLOT_SIZE,
-        //                       (const uint8_t*)value_str,
-        //                       strlen(value_str) + 1);
-        return false;  // substituir pela chamada real
-    }
+bool GreenhouseStorageFlash::writeByte(uint32_t addr, uint8_t value) {
+    return ::writeByte(addr, value);
+}
 
-    bool load(uint16_t pid, char* out, size_t out_len) override {
-        // Exemplo:
-        //   return eeprom_read(EEPROM_BASE + pid * SLOT_SIZE,
-        //                      (uint8_t*)out, out_len) > 0;
-        return false;  // substituir pela chamada real
-    }
+bool GreenhouseStorageFlash::writeString(uint32_t addr, const String& value) {
+    return ::writeString(addr, value);
+}
 
-    bool erase(uint16_t pid) override {
-        // Exemplo: eeprom_erase(EEPROM_BASE + pid * SLOT_SIZE);
-        return false;
-    }
-};
+bool GreenhouseStorageFlash::eraseSector(uint32_t addr) {
+    return ::eraseSector(addr);
+}
 
-// Instância global usada no main.
+int16_t GreenhouseStorageFlash::readShort(uint32_t addr) {
+    // eprom.h tem read_long() que internamente chama flash.readShort().
+    // Mantemos a mesma função para preservar o comportamento atual.
+    return static_cast<int16_t>(::read_long(addr));
+}
+
+uint8_t GreenhouseStorageFlash::readByte(uint32_t addr) {
+    return ::read_Byte(addr);
+}
+
+String GreenhouseStorageFlash::readString(uint32_t addr) {
+    return ::read_String(addr);
+}
+
 GreenhouseStorageFlash storage_flash;
