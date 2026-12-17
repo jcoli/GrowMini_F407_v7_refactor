@@ -1,7 +1,4 @@
-#include "uart_protocol.h"
-#include "greenhouse_instance.h"
-#include "program.h"          // fan_1_control, light_control, level_hum_control, ...
-            // digitalWrite, pinos HUM/DEHUM, etc.
+#include "stm32_command_dispatcher.h"
 
 // Dispatcher de comandos do STM32.
 // Chamado após gh.setValueByServicePID() quando o frame é local.

@@ -28,6 +28,10 @@ void serialEventRun(void)
 void setup() {
     Serial.begin(115200); //PC
     ESP_SERIAL.begin(115200);
+    uart_protocol_set_accept_peer_callback(nullptr);
+    uart_protocol_set_foreign_callback(nullptr);
+    uart_protocol_set_command_callback(stm32_command_dispatcher);
+    uart_protocol_init();
     delay(5000); 
 
     output_begin();

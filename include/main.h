@@ -43,6 +43,8 @@ STM32F407VET6 - Grown
 #include "greenhouse_instance.h"
 
 #include "gh_setup.h"
+#include "uart_protocol.h"
+#include "stm32_command_dispatcher.h"
 #include "service_02.h"
 #include "service_03.h"
 #include "service_04.h"
