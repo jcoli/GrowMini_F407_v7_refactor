@@ -21,13 +21,7 @@ void receive_can(int rxId, int service,  byte rec_data[8]);
 // //#include "display.h"
  
 #include "structures.h"
-#include "service_01.h"
-#include "service_02.h"
-#include "service_03.h"
-#include "service_04.h"
-#include "service_05.h"
-#include "service_06.h"
-#include "service_07.h"
+
 
 extern byte minutes;
 extern byte hours; 

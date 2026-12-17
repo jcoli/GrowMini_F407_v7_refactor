@@ -15,15 +15,6 @@ STM32RTC& rtc = STM32RTC::getInstance();
 HardwareTimer *LedAlTim = new HardwareTimer(TIM9);
 HardwareTimer *LedTim = new HardwareTimer(TIM10);
 
-void serialEventRun(void)
-{
-  // #if defined(HAVE_HWSERIAL2)
-    if (serialEvent2 && ESP_SERIAL.available()) {
-      serialEvent2();
-     
-    } 
-}
-
 
 void setup() {
     Serial.begin(115200); //PC
@@ -116,6 +107,7 @@ void setup() {
 
 
 void loop() {
+  uart_protocol_poll(); 
   check_button();
   if ((gh.getStatusValueByName("level_hum_h")) && (gh.getActuatorValueByName("pump_hum_on"))) pump_hum_off();
 
@@ -277,26 +269,6 @@ void Timer_Handler_Led() {
 //                       dest, svc.c_str(), pid.c_str(), data.c_str());
 //         // Sua lógica BLE/CAN existente aqui...
 // }
-
-void serialEvent2(){
-  // Serial.print("serial 1: ");
-  while(ESP_SERIAL.available()){
-    char inChar = (char)ESP_SERIAL.read();
-    line1 += inChar;
-    // Serial.println(line1);
-    if (inChar == '#'){
-      string1Complete = true;
-      // on_loop();
-    }
-    if (string1Complete){
-      Serial.print("serial 2: ");
-      Serial.println(line1);
-      on_ser_comm(line1);
-      string1Complete = false;
-      line1 = "";
-    }
-  }
-}
 
 
 void configureRTC() {

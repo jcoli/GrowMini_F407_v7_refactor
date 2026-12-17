@@ -104,64 +104,7 @@ void send_esp_mqtt(String dest, String svc, String pid, String value){
 
 }
 
-void on_ser_comm(String line_in){
-    // Serial.print("on_ser_comm: ");
-    // Serial.println(line_in); 
-    int i;
-    // Serial.println("substring: "+line1.substring(0,1));
-    if (line_in.substring(0,1)!="9"){
-      split_msg_5(line_in);
-      i = toHexc(retMsg5[1]);
-      // Serial.println("on_ser_comm: "+i);
-    }else{
-      split_msg_10(line_in);
-      i = 9;
-      // Serial.print("on_ser_comm: == 9");
-    }
-    switch (i) {
-        case 0x00:
-          // Serial.println("esp- case 0"); 
-          on_service_0x00(line_in);
-          break;
-        case 0x01:
-          // Serial.println("esp - case 1");
-          on_service_0x01(line_in);
-          break;
-        case 0x02:
-          // Serial.println("esp - case 2");
-          on_service_0x02(line_in);
-          break;
-        case 0x03:
-          // Serial.println("esp - case 3");
-          on_service_0x03(line_in);
-          break;
-        case 0x04:
-          // Serial.println("esp - case 4");
-          on_service_0x04(line_in);
-          break; 
-        case 0x05:
-          // Serial.println("esp - case 5");
-          on_service_0x05(line_in);
-          break;  
-        case 0x06:
-          // Serial.println("esp - case 6");
-          on_service_0x06(line_in);
-          break;    
-        case 0x07:
-          // Serial.println("esp - case 7");
-          on_service_0x07(line_in);
-          break;    
-        case 0x08:
-          // Serial.println("esp - case 8"); 
-          // service_0x08_ser(line_in);
-          break;      
-        case 0x09:
-          // Serial.println("esp - case 9");
-          on_service_0x09(line_in); // Serial.print("on_ser_comm: ");
-    // Serial.println(line_in); 
-          break;    
-    }    
-}
+
 
 
 void addlistNetworks() {

@@ -1,9 +1,10 @@
 #include "Arduino.h"
 #include "uart_hal.h"
 #include "uart_protocol.h"
+#include "defines.h"  
 
 #ifndef STM32_UART_SERIAL
-#define STM32_UART_SERIAL Serial1
+#define STM32_UART_SERIAL Serial2
 #endif
 
 #ifndef STM32_UART_BAUD

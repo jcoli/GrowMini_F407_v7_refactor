@@ -23,21 +23,11 @@ STM32F407VET6 - Grown
 #include "receive_data_can.h"
 #include "program.h"
 
-#include "service_00.h"
-#include "service_01.h"
-#include "service_02.h"
-#include "service_03.h"
-#include "service_04.h"
-#include "service_05.h"
-#include "service_06.h"
-#include "service_07.h"
-#include "service_09.h"
 
 
 void init_wifi();
 void init_ble();
 void init_mqtt();
-void on_ser_comm(String line_in);
 void addlistNetworks();
 void listNetworks();
 void call_list_net();

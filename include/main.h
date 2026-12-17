@@ -45,10 +45,6 @@ STM32F407VET6 - Grown
 #include "gh_setup.h"
 #include "uart_protocol.h"
 #include "stm32_command_dispatcher.h"
-#include "service_02.h"
-#include "service_03.h"
-#include "service_04.h"
-#include "service_05.h"
 
 void serialEvent2();
 void serialEventRun(void); 
