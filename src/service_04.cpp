@@ -53,7 +53,7 @@ void on_service_0x04(String line_in) {
         // send_esp_bt("0x0F", svcStr, pidStr, dataStr);
         // send_bool_command();
     } 
-    // === BROADCAST MANUAL (opcional, para sincronização) ===
+    // === BROADCAST MANUAL (opcional, para sincronização) === 
     else if (pid == 0xFD) {  // Delta broadcast
         uint8_t sent = service4_broadcastDelta(gh, String("0x0F"), send_esp_bt);
         Serial.printf("  Broadcast delta: %d atuadores enviados\n", sent);

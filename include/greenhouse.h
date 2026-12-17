@@ -2,9 +2,15 @@
 #define GREENHOUSE_H
 
 #include <Arduino.h>
+#include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+
 #include "structures.h"
 #include "greenhouse_aliases.h"
 #include "eprom.h"
+#include "greenhouse_storage.h"
 
 typedef void (*SendDataCallback)(String dest, String service, String pid, String data);
 
@@ -113,6 +119,30 @@ class Greenhouse {
 
     // Legado
     int* getPidPointer(uint8_t service, uint8_t pid); var_grow* getServiceTable(uint8_t service);
+
+    void setStorage(GreenhouseStorage* storage);
+
+    // Carrega todos os PIDs conhecidos via storage->load().
+    // No ESP32 (storage Null) retorna imediatamente.
+    void loadAll();
+
+    // Ponto de entrada único para o parser UART.
+    // Converte value_str conforme o tipo do PID e chama o setter correto.
+    // Retorna true se o PID era conhecido e foi aplicado.
+    bool setValueByServicePID(uint8_t service, uint16_t pid,
+                              const char* value_str);
+
+    // Leitura simétrica (para envio de estado / eco).
+    // Retorna true se o PID é conhecido; out recebe a string.
+    bool getValueByServicePID(uint8_t service, uint16_t pid,
+                              char* out, size_t out_len) const;
+
+    protected:
+    GreenhouseStorage* storage_ = nullptr;
+
+    // Hook interno: chamado por cada setter após atualizar RAM.
+    // Implementação padrão: if (storage_) storage_->save(pid, value_str);
+    virtual void persist(uint16_t pid, const char* value_str);
 };
 
 #endif

@@ -34,7 +34,7 @@ void on_service_0x05(String line_in) {
         case 0xFE: // Broadcast Completo
             service5_broadcastAll(gh, String("0x0F"), send_esp_bt);
             Serial.println("  Broadcast completo de PWM enviado"); break;
-        default: Serial.printf("⚠️ Service 05: PID 0x%02X não implementado\n", pid); break;
+        default: Serial.printf("⚠️ Service 05: PID 0x%02X não implementado\n", pid); break; 
     }
     send_float_command();
 }

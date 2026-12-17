@@ -52,7 +52,7 @@ void output_begin(){
     tim1->setPWM(4, FAN03, 25000, 0);
     tim1->setCaptureCompare(1, 0, PERCENT_COMPARE_FORMAT);
     tim1->setCaptureCompare(2, 0, PERCENT_COMPARE_FORMAT);
-    tim1->setCaptureCompare(3, 0, PERCENT_COMPARE_FORMAT);
+    tim1->setCaptureCompare(3, 0, PERCENT_COMPARE_FORMAT); 
     tim1->setCaptureCompare(4, 0, PERCENT_COMPARE_FORMAT);
     Serial.println("Output End ");
     

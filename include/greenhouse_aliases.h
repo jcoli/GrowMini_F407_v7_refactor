@@ -171,7 +171,7 @@ static const PidAlias S4_ALIASES[] PROGMEM = {
     {"relay_4_on",    0x0C, "Relay 4", "", "bool"},
     {"relay_5_on",    0x0D, "Relay 5", "", "bool"},
     {"relay_6_on",    0x0E, "Relay 6", "", "bool"},
-    {"irrig_status",  0x0F, "Irrigação", "", "bool"}
+    {"irrig_status",  0x0F, "Irrigação", "", "bool"} 
 };
 #define S4_ALIAS_COUNT (sizeof(S4_ALIASES) / sizeof(S4_ALIASES[0]))
 

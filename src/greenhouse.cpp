@@ -614,28 +614,28 @@ void Greenhouse::debugPrintService7() const {
 // ============================================================================
 bool Greenhouse::setValue(uint8_t service, uint8_t pid, int value) {
     switch (service) {
-        switch (service) {
         case 0x01: return setValueS1(pid, value);
         case 0x02: return setSensorValue(pid, static_cast<float>(value));
         case 0x03: return setStatusValue(pid, value != 0);
-        case 0x04: return setActuatorValue(pid, value != 0, false); // Salva em Flash separadamente se quiser
+        case 0x04: return setActuatorValue(pid, value != 0, false);
         case 0x05: return setValueS5(pid, value);
-        case 0x07: return false; // Strings usam setValueS7ByName
-        default: return false;
-        }
+        case 0x07: return false;  // Strings usam setValueS7ByName
+        default:   return false;
     }
 }
+
 int Greenhouse::getValue(uint8_t service, uint8_t pid) const {
     switch (service) {
-        case 0x01: return getValueS1(pid); 
-        case 0x02: return static_cast<int>(getSensorValue(pid)); 
-        case 0x03: return _s3_vars[pid] ? 1 : 0; 
-        case 0x04: return _s4_vars[pid] ? 1 : 0;
-        case 0x05: return getValueS5(pid); // ✅
-        case 0x07: return false; // ✅
-        default: return 0;
+        case 0x01: return getValueS1(pid);
+        case 0x02: return static_cast<int>(getSensorValue(pid));
+        case 0x03: return getStatusValue(pid) ? 1 : 0;
+        case 0x04: return getActuatorValue(pid) ? 1 : 0;
+        case 0x05: return getValueS5(pid);
+        case 0x07: return 0;
+        default:   return 0;
     }
 }
+
 bool Greenhouse::setValueByName(uint8_t service, const char* name, int value) {
     switch (service) {
         case 0x01: return setValueS1ByName(name, value);
@@ -643,31 +643,103 @@ bool Greenhouse::setValueByName(uint8_t service, const char* name, int value) {
         case 0x03: return setStatusValueByName(name, value != 0);
         case 0x04: return setActuatorValueByName(name, value != 0, false);
         case 0x05: return setValueS5ByName(name, value);
-        default: return false;
+        default:   return false;
     }
 }
+
 int Greenhouse::getValueByName(uint8_t service, const char* name) const {
     switch (service) {
-        case 0x01: return getValueS1ByName(name); case 0x02: return static_cast<int>(getSensorValueByName(name));
-        case 0x03: return getStatusValueByName(name) ? 1 : 0; case 0x04: return getActuatorValueByName(name) ? 1 : 0;
-        case 0x05: return getValueS5ByName(name); // ✅
-        // case 0x07: return getValueS7ByName(name); // ✅
-        default: return 0;
+        case 0x01: return getValueS1ByName(name);
+        case 0x02: return static_cast<int>(getSensorValueByName(name));
+        case 0x03: return getStatusValueByName(name) ? 1 : 0;
+        case 0x04: return getActuatorValueByName(name) ? 1 : 0;
+        case 0x05: return getValueS5ByName(name);
+        default:   return 0;
     }
 }
 
 // ============================================================================
-// COMPATIBILIDADE LEGADO
+// STORAGE INJETÁVEL
 // ============================================================================
-int* Greenhouse::getPidPointer(uint8_t service, uint8_t pid) {
-    if (service == 0x01 && pid < S1_PIDS_COUNT) return &_s1_vars[pid];
-    return nullptr;
+void Greenhouse::setStorage(GreenhouseStorage* storage) {
+    storage_ = storage;
 }
 
-var_grow* Greenhouse::getServiceTable(uint8_t service) {
-    if (service == 0x01) return _s1_table;
-    if (service == 0x02) return _s2_table;
-    if (service == 0x03) return _s3_table;
-    if (service == 0x04) return _s4_table;
-    return nullptr;
+void Greenhouse::persist(uint16_t pid, const char* value_str) {
+    if (storage_) {
+        storage_->save(pid, value_str);
+    }
+}
+
+void Greenhouse::loadAll() {
+    // No STM32 (storage Flash) os loaders leem da Flash via eprom.h.
+    // No ESP32 (storage Null), o módulo eprom deve ser stub para devolver
+    // defaults — assim os loaders são inofensivos e a RAM fica com os defaults.
+    loadService1();
+    loadService4();
+    loadService5();
+    loadService7();
+}
+
+// ============================================================================
+// PROTOCOLO UART — roteamento por service/PID
+// ============================================================================
+bool Greenhouse::setValueByServicePID(uint8_t service, uint16_t pid,
+                                      const char* value_str) {
+    if (!value_str) return false;
+    if (pid > 0xFF) return false;   // PIDs cabem em uint8_t
+
+    // Valida o PID contra a tabela de aliases — evita números mágicos fora de faixa.
+    const PidAlias* alias = _getAlias(service, (uint8_t)pid);
+    if (!alias) return false;
+
+    switch (service) {
+        case 0x01:
+            return setValueS1((uint8_t)pid, atoi(value_str));
+        case 0x02:
+            return setSensorValue((uint8_t)pid, atof(value_str));
+        case 0x03:
+            return setStatusValue((uint8_t)pid, value_str[0] == '1');
+        case 0x04:
+            // Atuadores são safety-critical: persiste imediatamente.
+            return setActuatorValue((uint8_t)pid, value_str[0] == '1', true);
+        case 0x05:
+            return setValueS5((uint8_t)pid, atoi(value_str));
+        case 0x07:
+            return setValueS7((uint8_t)pid, String(value_str));
+        default:
+            return false;
+    }
+}
+
+bool Greenhouse::getValueByServicePID(uint8_t service, uint16_t pid,
+                                      char* out, size_t out_len) const {
+    if (!out || out_len == 0) return false;
+    if (pid > 0xFF) return false;
+
+    const PidAlias* alias = _getAlias(service, (uint8_t)pid);
+    if (!alias) return false;
+
+    switch (service) {
+        case 0x01:
+            snprintf(out, out_len, "%d", getValueS1((uint8_t)pid));
+            return true;
+        case 0x02:
+            snprintf(out, out_len, "%.2f", getSensorValue((uint8_t)pid));
+            return true;
+        case 0x03:
+            snprintf(out, out_len, "%d", getStatusValue((uint8_t)pid) ? 1 : 0);
+            return true;
+        case 0x04:
+            snprintf(out, out_len, "%d", getActuatorValue((uint8_t)pid) ? 1 : 0);
+            return true;
+        case 0x05:
+            snprintf(out, out_len, "%d", getValueS5((uint8_t)pid));
+            return true;
+        case 0x07:
+            snprintf(out, out_len, "%s", getValueS7((uint8_t)pid).c_str());
+            return true;
+        default:
+            return false;
+    }
 }
