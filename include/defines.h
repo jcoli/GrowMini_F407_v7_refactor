@@ -23,7 +23,8 @@ STM32F407VET6 - Grown
 #define V12_MAX 14.5
 #define V24_MAX 28.0
 
-#define ESP_SERIAL Serial2
+#define RXp2 16
+#define TXp2 17
 
 #define NUM_BUTTONS 1
 

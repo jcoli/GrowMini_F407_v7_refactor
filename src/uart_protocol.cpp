@@ -13,7 +13,7 @@ typedef struct {
 } RingBuffer;
 
 static RingBuffer rx_ring;
-static RingBuffer tx_ring;
+static RingBuffer tx_ring; 
 
 static inline bool rb_is_empty(const RingBuffer* rb) {
     return rb->head == rb->tail;
@@ -229,12 +229,13 @@ void uart_protocol_poll(void) {
 
 bool uart_send_value(uint8_t from, uint8_t service, uint16_t pid,
                      const char* value_str) {
+    Serial.println("uart_send_value");
     char frame[UART_MAX_FRAME_LEN];
     int len = snprintf(frame, sizeof(frame), "%u,%u,%u,%s,#",
                        (unsigned)from, (unsigned)service,
                        (unsigned)pid, value_str ? value_str : "");
     if (len <= 0 || len >= (int)sizeof(frame)) return false;
-
+    Serial.println("uart_send_value 1");
     uint16_t free_space =
         (tx_ring.tail - tx_ring.head - 1 + UART_TX_BUFFER_SIZE)
         % UART_TX_BUFFER_SIZE;
@@ -243,12 +244,16 @@ bool uart_send_value(uint8_t from, uint8_t service, uint16_t pid,
     for (int i = 0; i < len; i++) {
         rb_push(&tx_ring, (uint8_t)frame[i]);
     }
+    Serial.println("uart_send_value 2");
 
     uart_hal_tx_kick();
+    Serial.println("uart_send_value 3");
+
     return true;
 }
 
 bool uart_send_local(uint8_t service, uint16_t pid, const char* value_str) {
+    Serial.println("uart_send_local");
     return uart_send_value(GH_LOCAL_ID, service, pid, value_str);
 }
 
@@ -260,4 +265,11 @@ int uart_protocol_tx_next_byte_isr(void) {
     uint8_t byte;
     if (!rb_pop(&tx_ring, &byte)) return -1;
     return (int)byte;
+}
+
+void uart_send_cb(String dest, String svc, String pid, String data) {
+    (void)dest;
+    uint8_t  s = (uint8_t)strtol(svc.c_str(),  NULL, 0);
+    uint16_t p = (uint16_t)strtol(pid.c_str(), NULL, 0);
+    uart_send_local(s, p, data.c_str());
 }

@@ -30,17 +30,17 @@ void on_connect_bt(){
         String dataStr, svcStr, pidStr = "";
 
          
-        gh.broadcastService1("0", send_esp_bt);
+        gh.broadcastService1("0", uart_send_cb);
         delay(100);
-        gh.broadcastService2("0", send_esp_bt);
+        gh.broadcastService2("0", uart_send_cb);
         delay(100);
-        gh.broadcastService3("0", send_esp_bt, false);
+        gh.broadcastService3("0", uart_send_cb, false);
         delay(100);
-        gh.broadcastService4("0", send_esp_bt, false);
+        gh.broadcastService4("0", uart_send_cb, false);
         delay(100);
-        gh.broadcastService5("0", send_esp_bt);
+        gh.broadcastService5("0", uart_send_cb);
         delay(100);
-        gh.broadcastService7("0", send_esp_bt);
+        gh.broadcastService7("0", uart_send_cb);
         delay(100);
     
     }
@@ -78,17 +78,17 @@ void send_ana_values(){
 
 
 
-            gh.broadcastService2("0", send_esp_bt);
+            gh.broadcastService2("0", uart_send_cb);
             delay(100);
-            gh.broadcastService3("0", send_esp_bt, false);
+            gh.broadcastService3("0", uart_send_cb, false);
             delay(100);
-            gh.broadcastService4("0", send_esp_bt, false);
+            gh.broadcastService4("0", uart_send_cb, false);
             delay(100); 
-            gh.broadcastService5("0", send_esp_bt);
+            gh.broadcastService5("0", uart_send_cb);
             delay(100);  
-            gh.broadcastService1("0", send_esp_bt);
+            gh.broadcastService1("0", uart_send_cb);
             delay(100);
-            gh.broadcastService7("0", send_esp_bt);
+            gh.broadcastService7("0", uart_send_cb);
             delay(100);       
         // }    
     }

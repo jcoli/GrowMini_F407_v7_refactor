@@ -41,13 +41,12 @@ STM32F407VET6 - Grown
 #include "greenhouse.h"
 #include "gh_setup.h"
 #include "greenhouse_instance.h"
+#include "greenhouse_storage_flash.h"
 
 #include "gh_setup.h"
 #include "uart_protocol.h"
 #include "stm32_command_dispatcher.h"
 
-void serialEvent2();
-void serialEventRun(void); 
 void configureRTC();
 void checkRTCConfig();
 void Timer_Handler_LedAl();

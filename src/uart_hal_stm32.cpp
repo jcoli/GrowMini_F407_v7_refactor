@@ -8,12 +8,11 @@
 // Basta ler o buffer no poll() do protocolo.
 // ============================================================================
 
+HardwareSerial Serial2(RX_BT, TX_BT);
 
-
-void uart_hal_init(void) {
+void uart_hal_init(void) { 
     _uart = &STM32_UART_SERIAL;
-    // Se o main.cpp ja chama Serial1.begin(...), NAO chame de novo.
-    // _uart->begin(STM32_UART_BAUD);
+    
     _uart_ready = true;
 }
 

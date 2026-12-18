@@ -16,6 +16,7 @@ STM32F407VET6 - Grown
 #include "output_control.h"
 #include "program.h"
 #include "comm_esp.h"
+#include "uart_protocol.h"
 
 #include "greenhouse.h"
 #include "greenhouse_instance.h"

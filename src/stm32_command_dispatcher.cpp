@@ -56,6 +56,20 @@ void stm32_command_dispatcher(uint8_t service, uint16_t pid,
         // A lógica concreta depende dos PIDs reais do seu Service 5.
         break;
     }
+    case 0x09: {
+    if (pid == 0x02 || pid == 0x09) {
+        int year, month, day, hour, minute, second;
+        if (sscanf(value_str, "%d,%d,%d,%d,%d,%d",
+                   &year, &month, &day, &hour, &minute, &second) == 6) {
+            // seta o RTC do STM32 (STM32RTC)
+            rtc.setTime(hour, minute, second);
+            rtc.setDate(day, month, year);
+            Serial.printf("[S9] RTC sync: %04d-%02d-%02d %02d:%02d:%02d\n",
+                          year, month, day, hour, minute, second);
+            }
+        }
+        break;
+    }
 
     default:
         break;

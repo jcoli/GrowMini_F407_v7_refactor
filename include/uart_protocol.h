@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include <stdlib.h> 
 #include "greenhouse.h"
 
 // ===================== Configuração =====================
@@ -55,5 +56,7 @@ bool uart_send_local(uint8_t service, uint16_t pid, const char* value_str);
 // ===================== Entradas ISR =====================
 void uart_protocol_rx_byte_isr(uint8_t byte);
 int  uart_protocol_tx_next_byte_isr(void);
+
+void uart_send_cb(String dest, String svc, String pid, String data);
 
 #endif // UART_PROTOCOL_H

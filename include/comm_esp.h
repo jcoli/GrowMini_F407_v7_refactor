@@ -21,6 +21,7 @@ STM32F407VET6 - Grown
 #include "program.h"
 #include "receive_data_can.h"
 #include "program.h"
+#include "uart_protocol.h"
 
 
 
@@ -30,9 +31,7 @@ void init_mqtt();
 void addlistNetworks();
 void listNetworks();
 void call_list_net();
-void send_esp_bt(String dest, String svc, String pid, String value);
-void send_esp_bt_msg(String message);
-void send_esp_mqtt(String dest, String svc, String pid, String value);
+
 
 extern String line;
 extern String line1;

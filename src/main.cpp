@@ -10,7 +10,7 @@ STM32F407VET6 - Grown
 static int32_t readVref();
 static int32_t readTempSensor(int32_t VRef);
 
-HardwareSerial ESP_SERIAL(RX_BT, TX_BT);
+
 STM32RTC& rtc = STM32RTC::getInstance();
 HardwareTimer *LedAlTim = new HardwareTimer(TIM9);
 HardwareTimer *LedTim = new HardwareTimer(TIM10);
@@ -18,7 +18,6 @@ HardwareTimer *LedTim = new HardwareTimer(TIM10);
 
 void setup() {
     Serial.begin(115200); //PC
-    ESP_SERIAL.begin(115200);
     uart_protocol_set_accept_peer_callback(nullptr);
     uart_protocol_set_foreign_callback(nullptr);
     uart_protocol_set_command_callback(stm32_command_dispatcher);
@@ -37,9 +36,10 @@ void setup() {
     Serial.println("===================================");
     Serial.println("Main ");
     delay(500);
+    gh.setStorage(&storage_flash);
 
 
-    if (!gh_setup_all(gh, send_esp_bt, false)) {
+    if (!gh_setup_all(gh, uart_send_cb, false)) {
         Serial.println("⚠️ Setup concluído com warnings. Verifique logs.");
     } 
 
@@ -102,6 +102,7 @@ void setup() {
     loopDelay_first = millis();
     first_run = true;
     play_sleep_sound();
+    delay(4000);
   
 }
 
@@ -134,7 +135,7 @@ void loop() {
 
 
   if ((millis() - loopDelay > TIMER_ANALOG) && !first_run){
-    Serial.println("loopDelay");
+    // Serial.println("loopDelay");
     rtc.getDate(&weekDay, &day, &month, &year);
     rtc.getTime(&hours, &minutes, &seconds, &subSec);
     VRef = readVref();
@@ -196,7 +197,7 @@ void loop() {
                  String(hours)+","+
                  String(minutes)+","+
                  String(seconds);
-          send_esp_bt("9", "9","9",msg);
+          uart_send_local(9, 9, msg.c_str());
 
           
       }
@@ -230,7 +231,7 @@ void loop() {
       // Serial.println(irr_1_time_stp);
       // Serial.println("##########################################");
       // Serial.println(irr_1_time_stp);
-      send_esp_bt("0x01","4","6", "0");
+      uart_send_local(4, 6, "0");
       play_door_sound();
       
   } 
@@ -245,7 +246,7 @@ void loop() {
       Serial.println("##########################################");
       Serial.println("PUMP HUM OFF ");
       Serial.println("##########################################");
-      send_esp_bt("0x01","4","5", "0");
+      uart_send_local(4, 5, "0");
       // Serial.println(irr_1_time_stp);
   }    
   
@@ -321,13 +322,7 @@ static int32_t readVref()
 #endif
 #else
     }
-    if (string1Complete){
-      Serial.print("serial 2: ");
-      Serial.println(line1);
-      on_ser_comm(line1);
-      string1Complete = false;
-      line1 = "";
-    }
+    
   }
 }
 

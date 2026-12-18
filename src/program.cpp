@@ -24,15 +24,15 @@ void hum_control(){
     gh.setActuatorValueByName("dehum_1_on", false, false);
     if (gh.getValueS1ByName("hum_int_min_stp")>gh.getSensorValueByName("hum_int")){
         gh.setActuatorValueByName("hum_1_on", true, false);
-        send_esp_bt("1","4","5", "1");
+        uart_send_local(4, 5, "1");
     }
     if (gh.getValueS1ByName("hum_int_min_stp")<=gh.getSensorValueByName("hum_int")){
         gh.setActuatorValueByName("hum_1_on", false, false); 
-        send_esp_bt("1","4","5", "0");
+        uart_send_local(4, 5, "0");
     }
     if (!gh.getStatusValueByName("level_hum_l")){
         gh.setActuatorValueByName("hum_1_on", false, false); 
-        send_esp_bt("1","4","5", "0");
+        uart_send_local(4, 5, "0");
     }
     Serial.print("PUMP HUM ON: ");
     digitalWrite(HUM, gh.getActuatorValueByName("hum_1_on"));  
@@ -45,13 +45,13 @@ void irrig_control(){
         digitalWrite(PUMP1, gh.getActuatorValueByName("pump_irr_on")); 
         Serial.println("PUMP IRRIG ON");
         loopDelay_pump = millis();
-        send_esp_bt("1","4","6", "1");
+        uart_send_local(4, 6, "1");
         
     }else{
         gh.setActuatorValueByName("pump_irr_on", false, false); 
         Serial.print("PUMP IRRIG OFF: ");
         digitalWrite(PUMP1, false); 
-        send_esp_bt("1","4","6", "0");
+        uart_send_local(4, 6, "0");
     }
     
 }

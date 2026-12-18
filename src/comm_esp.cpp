@@ -9,7 +9,7 @@ STM32F407VET6 - Grown
 
 void init_wifi(){
     String LOCAL_SSID="";
-    String LOCAL_PASS=""; 
+    String LOCAL_PASS="";  
     String USERNAME_BROKER="";
     String PASSWORD_BROKER="";
     String IP_BROKER="";
@@ -22,15 +22,12 @@ void init_wifi(){
     if ((LOCAL_PASS == NULL) ||(LOCAL_SSID == NULL) || (LOCAL_PASS == "FF") ||(LOCAL_SSID == "FF") ||(LOCAL_SSID == "0") || (LOCAL_PASS == "0" )){
        Serial.println("sem dados de wifi");
     }else{
-      ssid_pwd=LOCAL_PASS;
-      ssid_name=LOCAL_SSID;
-      ESP_SERIAL.print("0,7,0,"+ssid_name+",#");
-      delay(50);
-      ESP_SERIAL.print("0,7,1,"+ssid_pwd+",#");
-      delay(500);
-      ESP_SERIAL.print("0,6,0,1,#");
-      delay(50);
+      
+      uart_send_local(7, 0, LOCAL_SSID.c_str());
+      uart_send_local(7, 1, LOCAL_PASS.c_str());
+      uart_send_local(6, 0, "1");
     }  
+    Serial.println("on_wifi_init 1a");
 }
 
 void init_ble(){
@@ -42,10 +39,9 @@ void init_ble(){
   if (BT_NAME == NULL){
     Serial.println("sem dados de bluetooth");
   }else{
-    
-    ESP_SERIAL.print("0,7,12,"+BT_NAME+",#");
-    delay(50);
-    ESP_SERIAL.print("0,6,1,1,#");
+    String send_value="1";
+    uart_send_local(7,12,BT_NAME.c_str());
+    uart_send_local(6,1,send_value.c_str());
     delay(50);
   }
 
@@ -59,50 +55,33 @@ void init_mqtt(){
   ip_broker = gh.getValueS7ByName("ha_ip");
   extern String retMsg10[10];
 
-  extern String Ssid[2][10];
-  extern String ssid_name;
-  extern String ssid_pwd;
+ 
 
   username_broker = gh.getValueS7ByName("ha_user");
 
   password_broker = gh.getValueS7ByName("ha_pwd");
 
   name_device = gh.getValueS7ByName("ha_device_name");
-  ESP_SERIAL.print("1,7,5,"+ip_broker+",#");
-  delay(50);
-  ESP_SERIAL.print("1,7,6,"+username_broker+",#");
-  delay(50);
-  ESP_SERIAL.print("1,7,7,"+password_broker+",#");
-  delay(50);
-  ESP_SERIAL.print("1,7,8,"+name_device+",#");
-  delay(150);
-  ESP_SERIAL.print("1,6,2,1,#");
-  delay(50);
+  String send_value="1";
+  uart_send_local(7,5,ip_broker.c_str());
+  // delay(50);
+  uart_send_local(7,6,username_broker.c_str());
+  // delay(50);
+  uart_send_local(7,7,password_broker.c_str());
+  // delay(50);
+  uart_send_local(7,8,name_device.c_str());
+  // delay(150);
+  uart_send_local(6,2,send_value.c_str());
+  // delay(50);
 
 }
 
 
 void call_list_net(){
     // Serial.println("on_call_list");
-    ESP_SERIAL.print("1,0,0,0,#");
+    String send_value="1";
+    uart_send_local(0,0,send_value.c_str());
 } 
-
-void send_esp_bt(String dest, String svc, String pid, String value){
-  // Serial.print("send_esp_bt: ");
-  // String msg,buffer = "";
-  ESP_SERIAL.print(dest+","+svc+","+pid+","+value+",#");
-  // Serial.print(dest+","+svc+","+pid+","+value+",#");
-}
-
-void send_esp_bt_msg(String message){
-  Serial.print("send_esp_bt_msg: ");
-  Serial.println(message); 
-  ESP_SERIAL.print(message);
-}
-
-void send_esp_mqtt(String dest, String svc, String pid, String value){
-
-}
 
 
 

@@ -14,6 +14,7 @@ STM32F407VET6 - Grown
 #include "comm_esp.h"
 #include "structures.h"
 #include "comm_esp.h"
+#include "uart_protocol.h"
 
 #include "greenhouse.h"
 #include "greenhouse_instance.h"
